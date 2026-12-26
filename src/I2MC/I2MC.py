@@ -786,7 +786,7 @@ def two_cluster_weighting(xpos, ypos, missing, downsamples, downsamp_filter, che
         i=0
 
     eind = i+num_samples
-    while eind<=(len(xpos)-1):
+    while eind<=len(xpos):  # NB: eind is one past the last sample of the window
         # check if max errors is crossed
         if num_errors > max_errors:
             if logging:
@@ -865,11 +865,11 @@ def two_cluster_weighting(xpos, ypos, missing, downsamples, downsamp_filter, che
                 i = on[qWhichMiss][0]-num_samples
             eind = i+num_samples
 
-        if eind>len(xpos)-1 and eind-step_size<len(xpos)-1:
+        if eind>len(xpos) and eind-step_size<len(xpos):
             # we just exceeded data bound, but previous eind was before end of
             # data: we have some unprocessed samples. retreat just enough so we
             # process those end samples once
-            d = eind-len(xpos)+1
+            d = eind-len(xpos)
             eind = eind-d
             i = i-d
 
@@ -995,7 +995,7 @@ def get_fixations(final_weights, timestamp, xpos, ypos, missing, par):
 
         # and now fixation end.
         i = fixend[p]
-        if i<len(xpos): # don't walk when fixation ending at end of data
+        if i<len(xpos)-1: # don't walk when fixation ending at end of data
             while np.hypot(xpos[i]-xmedThis,ypos[i]-ymedThis)>thresh:
                 i = i-1
             fixend[p] = i
@@ -1046,7 +1046,7 @@ def get_fixations(final_weights, timestamp, xpos, ypos, missing, par):
             fixstart[p] = fixstart[p] + np.argmax(np.invert(missing[fixstart[p]:fixend[p]+1]))
             starttime[p]= timestamp[fixstart[p]]
         if missing[fixend[p]]:
-            fixend[p] = fixend[p] - (np.argmax(np.invert(missing[fixstart[p]:fixend[p]+1][::-1]))+1)
+            fixend[p] = fixend[p] - np.argmax(np.invert(missing[fixstart[p]:fixend[p]+1][::-1]))
             endtime[p] = timestamp[fixend[p]]
 
     ### adjust fixation end time
@@ -1067,8 +1067,8 @@ def get_fixations(final_weights, timestamp, xpos, ypos, missing, par):
     # if last fixation ends at end of data, we need to determine how long that
     # sample is and add that to the end time. Here we simply guess it as the
     # duration of previous sample
-    if not len(fixend)==0 and fixend[-1]==len(timestamp): # first check if there are fixations in the first place, or we'll index into non-existing data
-        extratime[-1] = np.diff(timestamp[-3:-1])
+    if not len(fixend)==0 and fixend[-1]==len(timestamp)-1: # first check if there are fixations in the first place, or we'll index into non-existing data
+        extratime[-1] = timestamp[-1]-timestamp[-2]
 
     # now add the duration of the sample to each fixation end time, so that they are
     # correct
