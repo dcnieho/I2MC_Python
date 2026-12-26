@@ -1,4 +1,4 @@
-__version__ = "2.2.8"
+__version__ = "2.2.9"
 
 __title__ = "I2MC"
 __description__ = "Noise-robust fixation classification (I2MC)."
